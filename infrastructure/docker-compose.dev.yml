@@ -1,0 +1,88 @@
+name: sutraka
+
+services:
+  dev_container:
+    build:
+      context: ../.devcontainer
+      dockerfile: Dockerfile
+    container_name: sutraka_dev_container
+    volumes:
+      - ..:/workspaces/sutraka-platform
+    networks:
+      - sutraka-network
+    ports:
+      - "3000:3000"   # Expo/Next.js dev
+      - "4000:4000"   # API Gateway or service
+      - "8081:8081"   # spare
+      - "8082:8082"   # spare
+    # Privileged is usually unnecessary for devcontainers; drop unless you truly need it
+    # privileged: true
+    environment:
+      DOCKER_BUILDKIT: "1"
+    depends_on:
+      - postgres
+      - redis
+      - minio
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sutraka
+      POSTGRES_PASSWORD: sutraka_pass
+      POSTGRES_DB: sutraka_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sutraka-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sutraka -d sutraka_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - sutraka-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    ports:
+      - "9000:9000"  # S3 API
+      - "9001:9001"  # Console UI
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: sutraka_minio
+      MINIO_ROOT_PASSWORD: sutraka_minio_pass
+    command: ["server", "/data", "--console-address", ":9001"]
+    networks:
+      - sutraka-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+
+networks:
+  sutraka-network:
+    name: sutraka-network

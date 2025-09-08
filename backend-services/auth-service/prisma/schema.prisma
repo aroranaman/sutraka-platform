@@ -1,0 +1,65 @@
+// prisma/schema.prisma
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id            String         @id @default(uuid())
+    email         String         @unique
+    password      String
+    role          Role           @default(USER)
+    isVerified    Boolean        @default(false)
+    createdAt     DateTime       @default(now())
+    updatedAt     DateTime       @updatedAt
+    TailorProfile TailorProfile?
+    Consent       Consent[]
+}
+
+model TailorProfile {
+    id              String    @id @default(uuid())
+    userId          String    @unique
+    user            User      @relation(fields: [userId], references: [id])
+    storeName       String
+    kycStatus       KYCStatus @default(PENDING)
+    serviceRadiusKm Int
+    address         Address?
+}
+
+model Address {
+    id            String         @id @default(uuid())
+    street        String
+    city          String
+    state         String
+    postalCode    String
+    country       String
+    latitude      Float?
+    longitude     Float?
+    tailorProfile TailorProfile? @relation(fields: [id], references: [id])
+}
+
+model Consent {
+    id          String   @id @default(uuid())
+    userId      String
+    user        User     @relation(fields: [userId], references: [id])
+    consentType String
+    isGiven     Boolean
+    timestamp   DateTime @default(now())
+}
+
+enum Role {
+    USER
+    TAILOR
+    ADMIN
+}
+
+enum KYCStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}

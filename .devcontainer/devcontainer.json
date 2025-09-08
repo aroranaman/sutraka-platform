@@ -1,0 +1,29 @@
+{
+  "name": "Sutraka Monorepo",
+  "dockerComposeFile": ["../infrastructure/docker-compose.dev.yml"],
+  "service": "dev_container",
+  "workspaceFolder": "/workspaces/sutraka-platform",
+  "remoteUser": "vscode",
+
+  "postCreateCommand": "corepack enable && corepack prepare pnpm@9 --activate && pnpm -w install",
+
+  "remoteEnv": {
+    "DATABASE_URL": "postgresql://sutraka:sutraka_pass@postgres:5432/sutraka_db"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "prisma.prisma",
+        "ms-python.python",
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "editor.formatOnSave": true
+      }
+    }
+  }
+}

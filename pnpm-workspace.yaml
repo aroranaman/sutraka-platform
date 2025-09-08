@@ -1,0 +1,8 @@
+packages:
+  - 'mobile-app'
+  - 'web-dashboard'
+  - 'backend-services/*'
+  - 'ai-ml-services/*'
+  - 'shared-libraries/*'
+  - 'infrastructure'
+
