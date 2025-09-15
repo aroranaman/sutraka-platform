@@ -2,9 +2,15 @@
   "name": "sutraka-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "An AI-powered custom fashion ecosystem",
+  "description": "AI-powered custom fashion ecosystem",
   "scripts": {
-    "dev": "docker compose -f infrastructure/docker-compose.dev.yml up"
+    "dev": "docker compose -f infrastructure/docker-compose.dev.yml up",
+    "dev:build": "docker compose -f infrastructure/docker-compose.dev.yml up --build",
+    "dev:down": "docker compose -f infrastructure/docker-compose.dev.yml down",
+    "clean": "docker compose -f infrastructure/docker-compose.dev.yml down -v --remove-orphans"
   },
-  "engines": { "node": ">=20.0.0" }
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
 }

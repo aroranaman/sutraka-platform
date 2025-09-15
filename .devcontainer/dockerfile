@@ -1,41 +1,23 @@
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-22.04
+# Use Node.js 20 with Debian Bookworm
+FROM node:20-bookworm
 
-SHELL ["/bin/bash", "-lc"]
-
-# System deps
+# Install basic system dependencies
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends \
-        ca-certificates curl git build-essential pkg-config openssh-client software-properties-common \
+    git ca-certificates curl wget \
+    build-essential pkg-config \
+    postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-# ----- Python 3.11 (from deadsnakes PPA) -----
-RUN add-apt-repository ppa:deadsnakes/ppa -y \
-    && apt-get update \
-    && apt-get -y install --no-install-recommends \
-        python3.11 python3.11-dev python3.11-venv \
-    && rm -rf /var/lib/apt/lists/*
+# Create vscode user
+RUN useradd -m -s /bin/bash vscode \
+    && echo "vscode ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
-# Make "python" point to python3.11 for convenience
-RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.11 1
+# Install pnpm globally
+RUN npm install -g pnpm@9.0.0
 
-# ----- Node.js 20 LTS + Corepack (pnpm via Corepack) -----
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get update \
-    && apt-get -y install --no-install-recommends nodejs \
-    && rm -rf /var/lib/apt/lists/*
+# Set working directory
+WORKDIR /workspaces/sutraka-platform
 
-# Enable Corepack and activate pnpm (lighter than global npm install)
-RUN corepack enable \
-    && corepack prepare pnpm@9 --activate
-
-# ----- uv (Python package manager) installed for vscode user and globally accessible -----
-# Install uv as vscode user so the binary lands in /home/vscode/.cargo/bin
+# Switch to vscode user
 USER vscode
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-
-USER root
-# Link uv so it's on PATH for all users
-RUN ln -sf /home/vscode/.cargo/bin/uv /usr/local/bin/uv
-
-# Quality-of-life env
-ENV DOCKER_BUILDKIT=1

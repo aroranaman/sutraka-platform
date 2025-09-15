@@ -1,4 +1,4 @@
-name: sutraka
+version: '3.8'
 
 services:
   dev_container:
@@ -7,25 +7,31 @@ services:
       dockerfile: Dockerfile
     container_name: sutraka_dev_container
     volumes:
-      - ..:/workspaces/sutraka-platform
+      - ..:/workspaces/sutraka-platform:cached
+      - node_modules_cache:/workspaces/sutraka-platform/node_modules
     networks:
       - sutraka-network
     ports:
-      - "3000:3000"   # Expo/Next.js dev
-      - "4000:4000"   # API Gateway or service
-      - "8081:8081"   # spare
-      - "8082:8082"   # spare
-    # Privileged is usually unnecessary for devcontainers; drop unless you truly need it
-    # privileged: true
+      - "3000:3000"   # Backend API
+      - "3001:3001"   # Web Dashboard  
+      - "4000:4000"   # AI/ML Services
+      - "8081:8081"   # Mobile App Metro
+      - "5173:5173"   # Vite dev server
     environment:
-      DOCKER_BUILDKIT: "1"
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://sutraka:sutraka_pass@postgres:5432/sutraka_db
+      - REDIS_URL=redis://redis:6379
     depends_on:
       - postgres
       - redis
       - minio
+    privileged: true
+    stdin_open: true
+    tty: true
 
   postgres:
     image: postgres:16-alpine
+    container_name: sutraka_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: sutraka
@@ -39,12 +45,13 @@ services:
       - sutraka-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sutraka -d sutraka_db"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
+    container_name: sutraka_redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -54,35 +61,42 @@ services:
       - sutraka-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   minio:
     image: minio/minio:latest
+    container_name: sutraka_minio
     restart: unless-stopped
     ports:
-      - "9000:9000"  # S3 API
-      - "9001:9001"  # Console UI
+      - "9000:9000"   # API
+      - "9001:9001"   # Console
     volumes:
       - minio_data:/data
     environment:
       MINIO_ROOT_USER: sutraka_minio
       MINIO_ROOT_PASSWORD: sutraka_minio_pass
-    command: ["server", "/data", "--console-address", ":9001"]
+    command: server /data --console-address ":9001"
     networks:
       - sutraka-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
+      interval: 30s
+      timeout: 20s
+      retries: 3
 
 volumes:
   postgres_data:
+    driver: local
   redis_data:
+    driver: local
   minio_data:
+    driver: local
+  node_modules_cache:
+    driver: local
 
 networks:
   sutraka-network:
+    driver: bridge
     name: sutraka-network

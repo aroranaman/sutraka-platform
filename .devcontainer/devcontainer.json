@@ -1,29 +1,48 @@
+cat > .devcontainer/devcontainer.json << 'EOF'
 {
-  "name": "Sutraka Monorepo",
-  "dockerComposeFile": ["../infrastructure/docker-compose.dev.yml"],
+  "name": "Sutraka Development Environment",
+  "dockerComposeFile": "../infrastructure/docker-compose.dev.yml",
   "service": "dev_container",
   "workspaceFolder": "/workspaces/sutraka-platform",
-  "remoteUser": "vscode",
-
-  "postCreateCommand": "corepack enable && corepack prepare pnpm@9 --activate && pnpm -w install",
-
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "pnpm install",
   "remoteEnv": {
-    "DATABASE_URL": "postgresql://sutraka:sutraka_pass@postgres:5432/sutraka_db"
+    "DATABASE_URL": "postgresql://sutraka:sutraka_pass@postgres:5432/sutraka_db",
+    "REDIS_URL": "redis://redis:6379",
+    "MINIO_ENDPOINT": "minio:9000",
+    "MINIO_ACCESS_KEY": "sutraka_minio",
+    "MINIO_SECRET_KEY": "sutraka_minio_pass"
   },
-
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.11",
+      "installTools": true
+    }
+  },
   "customizations": {
     "vscode": {
       "extensions": [
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
-        "prisma.prisma",
+        "Prisma.prisma",
         "ms-python.python",
+        "ms-python.black-formatter",
         "ms-azuretools.vscode-docker",
-        "redhat.vscode-yaml"
+        "redhat.vscode-yaml",
+        "bradlc.vscode-tailwindcss",
+        "ms-vscode.vscode-typescript-next"
       ],
       "settings": {
-        "editor.formatOnSave": true
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "python.defaultInterpreterPath": "/usr/local/bin/python3",
+        "python.formatting.provider": "black"
       }
     }
-  }
+  },
+  "runArgs": ["--privileged"],
+  "mounts": [
+    "type=volume,target=/var/lib/docker"
+  ]
 }
+EOF
