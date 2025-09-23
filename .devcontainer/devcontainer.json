@@ -1,11 +1,10 @@
-cat > .devcontainer/devcontainer.json << 'EOF'
 {
   "name": "Sutraka Development Environment",
   "dockerComposeFile": "../infrastructure/docker-compose.dev.yml",
   "service": "dev_container",
   "workspaceFolder": "/workspaces/sutraka-platform",
   "shutdownAction": "stopCompose",
-  "postCreateCommand": "pnpm install",
+  "postCreateCommand": "pnpm install && echo '✅ Devcontainer ready! Run: pnpm dev'",
   "remoteEnv": {
     "DATABASE_URL": "postgresql://sutraka:sutraka_pass@postgres:5432/sutraka_db",
     "REDIS_URL": "redis://redis:6379",
@@ -36,13 +35,11 @@ cat > .devcontainer/devcontainer.json << 'EOF'
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "python.defaultInterpreterPath": "/usr/local/bin/python3",
-        "python.formatting.provider": "black"
+        "python.formatting.provider": "black",
+        "terminal.integrated.defaultProfile.linux": "bash"
       }
     }
   },
   "runArgs": ["--privileged"],
-  "mounts": [
-    "type=volume,target=/var/lib/docker"
-  ]
+  "mounts": ["type=volume,target=/var/lib/docker"]
 }
-EOF

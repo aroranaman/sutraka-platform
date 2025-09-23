@@ -8,56 +8,149 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(uuid())
-  email         String         @unique
-  password      String
-  role          Role           @default(USER)
-  isVerified    Boolean        @default(false)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  TailorProfile TailorProfile?
-  Consent       Consent[]
-}
-
-model TailorProfile {
-  id              String    @id @default(uuid())
-  userId          String    @unique
-  user            User      @relation(fields: [userId], references: [id])
-  storeName       String
-  kycStatus       KYCStatus @default(PENDING)
-  serviceRadiusKm Int
-  address         Address?
+  id          String   @id @default(cuid())
+  email       String   @unique
+  username    String   @unique
+  password    String
+  firstName   String?
+  lastName    String?
+  phone       String?
+  avatar      String?
+  role        UserRole @default(CUSTOMER)
+  
+  // Profile information
+  dateOfBirth DateTime?
+  gender      Gender?
+  
+  // Address information
+  addresses   Address[]
+  
+  // Measurements
+  measurements Measurement[]
+  
+  // Orders
+  orders      Order[]
+  
+  // Preferences
+  preferences UserPreference?
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("users")
 }
 
 model Address {
-  id            String         @id @default(uuid())
-  street        String
-  city          String
-  state         String
-  postalCode    String
-  country       String
-  latitude      Float?
-  longitude     Float?
-  tailorProfile TailorProfile? @relation(fields: [id], references: [id])
-}
-
-model Consent {
-  id          String   @id @default(uuid())
+  id          String  @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  consentType String
-  isGiven     Boolean
-  timestamp   DateTime @default(now())
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        AddressType @default(HOME)
+  street      String
+  city        String
+  state       String
+  country     String
+  zipCode     String
+  isDefault   Boolean @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("addresses")
 }
 
-enum Role {
-  USER
-  TAILOR
+model Measurement {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Body measurements (in cm)
+  height      Float?
+  weight      Float?
+  chest       Float?
+  waist       Float?
+  hips        Float?
+  shoulders   Float?
+  armLength   Float?
+  legLength   Float?
+  neckSize    Float?
+  
+  // Clothing sizes
+  shirtSize   String?
+  pantSize    String?
+  shoeSize    String?
+  
+  // Preferences
+  preferredFit FitType? @default(REGULAR)
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("measurements")
+}
+
+model UserPreference {
+  id          String @id @default(cuid())
+  userId      String @unique
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Style preferences
+  preferredColors String[] // Array of color codes
+  styleTypes      String[] // casual, formal, sporty, etc.
+  fabricTypes     String[] // cotton, silk, denim, etc.
+  
+  // Notification preferences
+  emailNotifications    Boolean @default(true)
+  smsNotifications      Boolean @default(false)
+  pushNotifications     Boolean @default(true)
+  
+  // Shopping preferences
+  budgetRange           String? // low, medium, high
+  sustainabilityFocus   Boolean @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("user_preferences")
+}
+
+// Placeholder models for relationships
+model Order {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  orderNumber     String      @unique
+  totalAmount     Float
+  createdAt       DateTime    @default(now())
+  @@map("orders")
+}
+
+// Enums
+enum UserRole {
+  CUSTOMER
   ADMIN
+  DESIGNER
+  VENDOR
 }
 
-enum KYCStatus {
-  PENDING
-  APPROVED
-  REJECTED
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum AddressType {
+  HOME
+  WORK
+  OTHER
+}
+
+enum FitType {
+  SLIM
+  REGULAR
+  LOOSE
+  OVERSIZED
 }

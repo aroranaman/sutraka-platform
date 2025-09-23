@@ -1,4 +1,4 @@
-version: '3.8'
+#version: '3.8'
 
 services:
   dev_container:
@@ -12,15 +12,23 @@ services:
     networks:
       - sutraka-network
     ports:
-      - "3000:3000"   # Backend API
-      - "3001:3001"   # Web Dashboard  
-      - "4000:4000"   # AI/ML Services
-      - "8081:8081"   # Mobile App Metro
-      - "5173:5173"   # Vite dev server
+      - "3000:3000" # Backend API
+      - "3001:3001" # Web Dashboard
+      - "4000:4000" # AI/ML Services
+      - "8081:8081" # Mobile App Metro
+      - "5173:5173" # Vite dev server
     environment:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://sutraka:sutraka_pass@postgres:5432/sutraka_db
       - REDIS_URL=redis://redis:6379
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=sutraka_minio
+      - MINIO_SECRET_KEY=sutraka_minio_pass
+      - JWT_SECRET=dev-jwt-secret-key
+      - API_PORT=3000
+      - WEB_PORT=3001
+      - AI_PORT=4000
+      - METRO_PORT=8081
     depends_on:
       - postgres
       - redis
@@ -70,8 +78,8 @@ services:
     container_name: sutraka_minio
     restart: unless-stopped
     ports:
-      - "9000:9000"   # API
-      - "9001:9001"   # Console
+      - "9000:9000" # API
+      - "9001:9001" # Console
     volumes:
       - minio_data:/data
     environment:
@@ -86,6 +94,37 @@ services:
       timeout: 20s
       retries: 3
 
+  # Database Management UI
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: sutraka_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@sutraka.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - sutraka-network
+
+  # Email Testing (Optional - use with --profile tools)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: sutraka_mailhog
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # Web UI
+      - "1025:1025" # SMTP
+    networks:
+      - sutraka-network
+    profiles:
+      - tools
+
 volumes:
   postgres_data:
     driver: local
@@ -94,6 +133,8 @@ volumes:
   minio_data:
     driver: local
   node_modules_cache:
+    driver: local
+  pgadmin_data:
     driver: local
 
 networks:

@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Fabric {
+  id              String      @id @default(uuid())
+  name            String
+  description     String?
+  images          String[]    // URLs to images stored in MinIO
+  pricePerMeter   Float
+  availableStock  Int
+  material        String
+  tier            FabricTier  @default(TIER_B)
+  patternType     String?     // "biomimicry", "geometric", "plain"
+  culturalStory   String?     // Pattern meaning/inspiration
+  leadTimeDays    Int?        // Actual lead time from supplier
+  minimumStock    Int?        // Reorder point trigger
+  isActive        Boolean     @default(true)
+  seasonality     String?     // "all-season", "summer", "winter"
+  supplierId      String
+  supplier        Supplier    @relation(fields: [supplierId], references: [id])
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Supplier {
+  id              String      @id @default(uuid())
+  name            String      @unique
+  contactEmail    String
+  fabrics         Fabric[]
+}
+
+enum FabricTier {
+  TIER_A
+  TIER_B
+}

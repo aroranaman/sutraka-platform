@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sutraka AI Demo - Manual Testing</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .endpoint { background: #e3f2fd; padding: 15px; margin: 10px 0; border-radius: 4px; font-family: monospace; }
+        .result { background: #f1f8e9; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        h1 { color: #1976d2; text-align: center; }
+        h2 { color: #388e3c; }
+        .command { background: #263238; color: #fff; padding: 10px; border-radius: 4px; font-family: monospace; margin: 5px 0; }
+        .note { background: #fff3e0; padding: 10px; border-left: 4px solid #f57c00; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Sutraka AI-Powered Fashion Platform</h1>
+    <p style="text-align: center; color: #666;">Complete AI measurement and pattern recommendation system</p>
+
+    <div class="card">
+        <h2>🧬 Fabric Service (Port 3000)</h2>
+        <div class="note">Copy and run these commands in your terminal:</div>
+        
+        <div class="endpoint"><strong>Get All Fabrics:</strong></div>
+        <div class="command">curl -s http://localhost:3000/fabric</div>
+        
+        <div class="endpoint"><strong>Get 7-Day Delivery Fabrics (Tier A):</strong></div>
+        <div class="command">curl -s http://localhost:3000/fabric/tier-a</div>
+        
+        <div class="endpoint"><strong>Get Specific Fabric:</strong></div>
+        <div class="command">curl -s http://localhost:3000/fabric/1</div>
+        
+        <div class="endpoint"><strong>Get Delivery Promise:</strong></div>
+        <div class="command">curl -s http://localhost:3000/fabric/1/delivery-promise</div>
+    </div>
+
+    <div class="card">
+        <h2>🤖 AI Measurement Service (Port 4000)</h2>
+        <div class="note">AI-powered body analysis and pattern recommendations:</div>
+        
+        <div class="endpoint"><strong>Health Check:</strong></div>
+        <div class="command">curl -s http://localhost:4000/health</div>
+        
+        <div class="endpoint"><strong>Generate Customer Measurements:</strong></div>
+        <div class="command">curl -s -X POST http://localhost:4000/measure/demo -H "Content-Type: application/json" -d '{}'</div>
+        
+        <div class="endpoint"><strong>Get Pattern Recommendations:</strong></div>
+        <div class="command">curl -s http://localhost:4000/patterns/recommend/customer123</div>
+    </div>
+
+    <div class="card">
+        <h2>�� Complete Customer Journey</h2>
+        <div class="result">
+            <strong>The Sutraka Experience:</strong><br><br>
+            1. <strong>AI Body Analysis:</strong> Customer uploads photos → AI generates precise measurements<br>
+            2. <strong>Pattern Matching:</strong> AI recommends biomimicry patterns based on body type<br>
+            3. <strong>Fabric Selection:</strong> Choose from Tier-A (7-day) or Tier-B (15-21 day) fabrics<br>
+            4. <strong>Perfect Fit Guarantee:</strong> Custom garment made to exact measurements<br>
+            5. <strong>Delivery Promise:</strong> Clear timeline based on fabric availability<br><br>
+            <strong>🎉 Result:</strong> Personalized biomimicry clothing with guaranteed perfect fit!
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📊 Sample API Responses</h2>
+        <div class="result">
+            <strong>Fabric Catalog:</strong><br>
+            • Honeycomb Biomimicry Cotton (TIER_A - 7 days)<br>
+            • Tree Rings Natural Cotton (TIER_B - 15-21 days)<br>
+            • Wave Ripple Modal (TIER_A - 7 days)<br><br>
+            
+            <strong>AI Measurements:</strong><br>
+            • Body analysis with confidence scoring<br>
+            • Size recommendations (XS-XL)<br>
+            • Fit preferences (structured vs flowing)<br>
+            • Custom adjustments identification<br><br>
+            
+            <strong>Pattern Recommendations:</strong><br>
+            • Vertical Flow Lines (tree bark patterns)<br>
+            • Honeycomb Hexagons (geometric balance)<br>
+            • Wave Ripples (universal flattering)<br>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🚀 Technical Architecture</h2>
+        <div class="result">
+            <strong>Microservices:</strong><br>
+            • Fabric Service (NestJS) - Port 3000<br>
+            • AI Measurement Service (FastAPI) - Port 4000<br>
+            • Web Dashboard - Port 8090<br><br>
+            
+            <strong>Integration Ready:</strong><br>
+            • REST APIs for mobile app<br>
+            • Database schema designed<br>
+            • Container deployment ready<br>
+            • Scalable architecture<br>
+        </div>
+    </div>
+</body>
+</html>

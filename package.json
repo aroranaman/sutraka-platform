@@ -1,16 +1,15 @@
 {
   "name": "sutraka-platform",
   "version": "1.0.0",
-  "private": true,
-  "description": "AI-powered custom fashion ecosystem",
+  "description": "AI-powered fashion platform",
   "scripts": {
-    "dev": "docker compose -f infrastructure/docker-compose.dev.yml up",
-    "dev:build": "docker compose -f infrastructure/docker-compose.dev.yml up --build",
-    "dev:down": "docker compose -f infrastructure/docker-compose.dev.yml down",
-    "clean": "docker compose -f infrastructure/docker-compose.dev.yml down -v --remove-orphans"
+    "dev": "concurrently \"pnpm dev:backend\" \"pnpm dev:web\" \"pnpm dev:ai\" \"pnpm dev:gateway\"",
+    "dev:backend": "concurrently \"cd backend-services/user-service && pnpm dev\" \"cd backend-services/fabric-service && pnpm dev\" \"cd backend-services/order-service && pnpm dev\"",
+    "dev:web": "cd web-dashboard && pnpm dev",
+    "dev:ai": "cd ai-ml-services/measurement-service && python -m uvicorn main:app --host 0.0.0.0 --port 4000 --reload",
+    "dev:gateway": "cd backend-services/api-gateway && pnpm dev"
   },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "packageManager": "pnpm@9.0.0"
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
 }

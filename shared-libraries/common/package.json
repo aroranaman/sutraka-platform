@@ -1,0 +1,27 @@
+{
+  "name": "@sutraka/common",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared utilities and types for Sutraka platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "joi": "^17.9.0",
+    "dayjs": "^1.11.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "jest": "^29.0.0",
+    "eslint": "^8.45.0",
+    "@types/node": "^20.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

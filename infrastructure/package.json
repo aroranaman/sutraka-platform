@@ -1,0 +1,15 @@
+{
+  "name": "infrastructure",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Infrastructure configuration for Sutraka platform",
+  "scripts": {
+    "up": "docker compose -f docker-compose.dev.yml up -d",
+    "down": "docker compose -f docker-compose.dev.yml down",
+    "logs": "docker compose -f docker-compose.dev.yml logs -f",
+    "clean": "docker compose -f docker-compose.dev.yml down -v --remove-orphans"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

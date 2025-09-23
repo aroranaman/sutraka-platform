@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sutraka AI Demo</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .service { border: 1px solid #ddd; padding: 20px; margin: 10px 0; border-radius: 8px; }
+        .fabric { background: #e3f2fd; }
+        .ai { background: #f1f8e9; }
+        button { background: #2196f3; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        .result { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .pattern { background: white; padding: 10px; margin: 5px 0; border-radius: 4px; border-left: 4px solid #4caf50; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Sutraka AI-Powered Custom Clothing Demo</h1>
+    
+    <div class="service fabric">
+        <h2>🧬 Fabric Service (Port 3000)</h2>
+        <button onclick="getFabrics()">Get Available Fabrics</button>
+        <button onclick="getTierAFabrics()">Get 7-Day Fabrics (Tier A)</button>
+        <div id="fabric-result" class="result"></div>
+    </div>
+
+    <div class="service ai">
+        <h2>🤖 AI Measurement Service (Port 4000)</h2>
+        <button onclick="getMeasurement()">Generate Customer Measurements</button>
+        <button onclick="getPatterns()">Get Pattern Recommendations</button>
+        <div id="ai-result" class="result"></div>
+    </div>
+
+    <div class="service">
+        <h2>🎯 Complete Customer Journey</h2>
+        <button onclick="completeJourney()">Run Full Sutraka Experience</button>
+        <div id="journey-result" class="result"></div>
+    </div>
+
+    <script>
+        async function getFabrics() {
+            try {
+                const response = await fetch('http://localhost:3000/fabric');
+                const data = await response.json();
+                document.getElementById('fabric-result').innerHTML = 
+                    '<h3>Available Fabrics:</h3>' + 
+                    data.map(f => `<div class="pattern"><strong>${f.name}</strong> - ${f.tier} (${f.tier === 'TIER_A' ? '7 days' : '15-21 days'})</div>`).join('');
+            } catch (e) {
+                document.getElementById('fabric-result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function getTierAFabrics() {
+            try {
+                const response = await fetch('http://localhost:3000/fabric/tier-a');
+                const data = await response.json();
+                document.getElementById('fabric-result').innerHTML = 
+                    '<h3>7-Day Delivery Fabrics:</h3>' + 
+                    data.map(f => `<div class="pattern"><strong>${f.name}</strong> - ₹${f.pricePerMeter}/meter (Stock: ${f.availableStock})</div>`).join('');
+            } catch (e) {
+                document.getElementById('fabric-result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function getMeasurement() {
+            try {
+                const response = await fetch('http://localhost:4000/measure/demo', { method: 'POST' });
+                const data = await response.json();
+                document.getElementById('ai-result').innerHTML = 
+                    '<h3>Customer Measurements:</h3>' +
+                    `<div class="pattern"><strong>Chest:</strong> ${data.measurements.chest}" | <strong>Waist:</strong> ${data.measurements.waist}" | <strong>Size:</strong> ${data.fit_recommendations.recommended_size}</div>` +
+                    `<div class="pattern"><strong>Confidence:</strong> ${data.measurements.confidence_score} | <strong>Delivery:</strong> ${data.delivery_estimate}</div>`;
+            } catch (e) {
+                document.getElementById('ai-result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function getPatterns() {
+            try {
+                const response = await fetch('http://localhost:4000/patterns/recommend/demo123');
+                const data = await response.json();
+                document.getElementById('ai-result').innerHTML = 
+                    '<h3>Recommended Patterns:</h3>' + 
+                    data.recommended_patterns.map(p => `<div class="pattern"><strong>${p.name}</strong> - ${p.description}</div>`).join('');
+            } catch (e) {
+                document.getElementById('ai-result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function completeJourney() {
+            document.getElementById('journey-result').innerHTML = '<h3>🔄 Processing complete Sutraka experience...</h3>';
+            
+            try {
+                // Step 1: Get measurements
+                const measureResponse = await fetch('http://localhost:4000/measure/demo', { method: 'POST' });
+                const measurements = await measureResponse.json();
+                
+                // Step 2: Get patterns
+                const patternResponse = await fetch('http://localhost:4000/patterns/recommend/demo123');
+                const patterns = await patternResponse.json();
+                
+                // Step 3: Get fabrics
+                const fabricResponse = await fetch('http://localhost:3000/fabric/tier-a');
+                const fabrics = await fabricResponse.json();
+                
+                document.getElementById('journey-result').innerHTML = 
+                    '<h3>✨ Complete Sutraka Customer Journey:</h3>' +
+                    '<div class="pattern"><strong>1. Body Analysis:</strong> ' + measurements.measurements.chest + '" chest, Size ' + measurements.fit_recommendations.recommended_size + ' (Confidence: ' + measurements.measurements.confidence_score + ')</div>' +
+                    '<div class="pattern"><strong>2. Pattern Match:</strong> ' + patterns.recommended_patterns[0].name + ' - ' + patterns.recommended_patterns[0].suitability + '</div>' +
+                    '<div class="pattern"><strong>3. Fabric Selection:</strong> ' + fabrics[0].name + ' - ' + fabrics[0].tier + ' delivery</div>' +
+                    '<div class="pattern"><strong>4. Delivery Promise:</strong> ' + measurements.delivery_estimate + ' for perfect fit custom garment</div>' +
+                    '<div class="pattern"><strong>🎯 Result:</strong> Personalized biomimicry garment with guaranteed perfect fit!</div>';
+                
+            } catch (e) {
+                document.getElementById('journey-result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

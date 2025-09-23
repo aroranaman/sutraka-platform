@@ -1,0 +1,16 @@
+{
+  "name": "measurement-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI measurement service for Sutraka platform",
+  "main": "main.py",
+  "scripts": {
+    "dev": "python -m uvicorn main:app --host 0.0.0.0 --port 4000 --reload",
+    "start": "python -m uvicorn main:app --host 0.0.0.0 --port 4000",
+    "test": "pytest",
+    "lint": "flake8 ."
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
